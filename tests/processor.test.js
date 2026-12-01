@@ -4,7 +4,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const zlib = require('zlib');
-const { execFileSync } = require('node:child_process');
+const { execFileSync, spawnSync } = require('node:child_process');
 const { resolveFfmpegPath, createExifTool } = require('../src/main/binaries');
 const {
   MediaProcessor,
@@ -89,6 +89,21 @@ function createRecordingExifToolMock() {
       return { SourceFile: file };
     },
     async end() {},
+  };
+}
+
+function inspectVideoWithFfmpeg(ffmpegPath, videoPath) {
+  const res = spawnSync(
+    ffmpegPath,
+    ['-hide_banner', '-i', videoPath, '-f', 'ffmetadata', '-'],
+    { encoding: 'utf8' }
+  );
+  if (res.status !== 0) {
+    throw new Error(`ffmpeg inspect failed: ${res.stderr}`);
+  }
+  return {
+    ffmetadata: res.stdout || '',
+    streamSummary: res.stderr || '',
   };
 }
 
@@ -247,24 +262,15 @@ test('MediaProcessor strips AI chunks, converts PNG to JPG, re-encodes & cleans 
   assert.match(synthResult.outputName, /^IMG_\d{8}_\d{6}\.mp4$/);
   assert.notEqual(synthResult.sha256, synthVideoHash);
 
-  const probeSynth = JSON.parse(
-    execFileSync('ffprobe', [
-      '-v',
-      'quiet',
-      '-print_format',
-      'json',
-      '-show_format',
-      '-show_streams',
-      synthResult.outputPath,
-    ]).toString('utf8')
-  );
-  assert.equal(probeSynth.format.tags.AIGC, undefined);
-  assert.equal(JSON.stringify(probeSynth.format.tags).includes('ComfyUI'), false);
-  assert.equal(JSON.stringify(probeSynth).includes('MetaGhost'), false);
-  assert.equal(probeSynth.format.tags.make, 'Apple');
-  assert.equal(probeSynth.format.tags.model, 'iPhone 17 Pro Max');
-  assert.equal(probeSynth.streams[0].tags.handler_name, 'Core Media Video');
-  assert.equal(probeSynth.streams[1].tags.handler_name, 'Core Media Audio');
+  const probeSynth = inspectVideoWithFfmpeg(ffmpegPath, synthResult.outputPath);
+  assert.equal(/(^|\n)AIGC=/i.test(probeSynth.ffmetadata), false);
+  assert.equal(probeSynth.ffmetadata.includes('ComfyUI'), false);
+  assert.equal(probeSynth.ffmetadata.includes('MetaGhost'), false);
+  assert.equal(probeSynth.streamSummary.includes('MetaGhost'), false);
+  assert.match(probeSynth.ffmetadata, /(^|\n)make=Apple(\r?\n|$)/);
+  assert.match(probeSynth.ffmetadata, /(^|\n)model=iPhone 17 Pro Max(\r?\n|$)/);
+  assert.equal(probeSynth.streamSummary.includes('Core Media Video'), true);
+  assert.equal(probeSynth.streamSummary.includes('Core Media Audio'), true);
 
   if (liveExifTool) {
     const synthTags = await exiftool.read(synthResult.outputPath);
@@ -292,25 +298,14 @@ test('MediaProcessor strips AI chunks, converts PNG to JPG, re-encodes & cleans 
     assert.match(vidResult.outputName, /^IMG_\d{8}_\d{6}\.mp4$/);
     assert.notEqual(vidResult.sha256, origVideoHash);
 
-    const probeReal = JSON.parse(
-      execFileSync('ffprobe', [
-        '-v',
-        'quiet',
-        '-print_format',
-        'json',
-        '-show_format',
-        '-show_streams',
-        vidResult.outputPath,
-      ]).toString('utf8')
-    );
-
-    const formatTags = probeReal.format.tags || {};
-    assert.equal(formatTags.AIGC, undefined);
-    assert.equal(JSON.stringify(formatTags).includes('ComfyUI'), false);
-    assert.equal(JSON.stringify(probeReal).includes('MetaGhost'), false);
-    assert.equal(formatTags.make, 'Apple');
-    assert.equal(formatTags.model, 'iPhone 17 Pro Max');
-    assert.equal(probeReal.streams[0].tags.handler_name, 'Core Media Video');
-    assert.equal(probeReal.streams[1].tags.handler_name, 'Core Media Audio');
+    const probeReal = inspectVideoWithFfmpeg(ffmpegPath, vidResult.outputPath);
+    assert.equal(/(^|\n)AIGC=/i.test(probeReal.ffmetadata), false);
+    assert.equal(probeReal.ffmetadata.includes('ComfyUI'), false);
+    assert.equal(probeReal.ffmetadata.includes('MetaGhost'), false);
+    assert.equal(probeReal.streamSummary.includes('MetaGhost'), false);
+    assert.match(probeReal.ffmetadata, /(^|\n)make=Apple(\r?\n|$)/);
+    assert.match(probeReal.ffmetadata, /(^|\n)model=iPhone 17 Pro Max(\r?\n|$)/);
+    assert.equal(probeReal.streamSummary.includes('Core Media Video'), true);
+    assert.equal(probeReal.streamSummary.includes('Core Media Audio'), true);
   }
 });
