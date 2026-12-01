@@ -1,0 +1,40 @@
+name: Build ClearMeta for macOS
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-mac:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Verify bundled binaries
+        run: node -e "const ff=require('ffmpeg-static'); console.log('ffmpeg:', ff); if(!require('fs').existsSync(ff)) process.exit(1);"
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Build macOS DMG & ZIP (Apple Silicon arm64)
+        run: npm run build:mac
+
+      - name: Upload macOS release artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearMeta-macOS-arm64
+          path: |
+            dist/*.dmg
+            dist/*.zip

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self';" />
+  <title>ClearMeta</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body data-accent="blue">
+  <div class="app-shell">
+    <!-- Top Header / macOS Drag Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title" data-i18n="appTitle">ClearMeta</div>
+          <div class="brand-subtitle" data-i18n="appSubtitle">Очистка и подмена метаданных для macOS</div>
+        </div>
+        <span class="mac-badge">macOS</span>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="accent-picker" title="Theme color">
+          <span class="palette-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="9"/>
+              <circle cx="9" cy="10" r="1.2" fill="currentColor"/>
+              <circle cx="14" cy="9" r="1.2" fill="currentColor"/>
+              <circle cx="15" cy="14" r="1.2" fill="currentColor"/>
+            </svg>
+          </span>
+          <button class="accent-dot active" data-accent-pick="blue" aria-label="Blue theme"></button>
+          <button class="accent-dot" data-accent-pick="purple" aria-label="Purple theme"></button>
+          <button class="accent-dot" data-accent-pick="orange" aria-label="Orange theme"></button>
+          <button class="accent-dot" data-accent-pick="green" aria-label="Green theme"></button>
+        </div>
+
+        <button id="langToggleBtn" class="pill-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M2 12h20M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <span id="langLabel">RU</span>
+        </button>
+
+        <button id="openSettingsBtn" class="pill-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+          <span data-i18n="settingsBtn">Настройки</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Left Column: Dropzone + Queue -->
+      <section class="left-pane">
+        <div class="mode-tab-row">
+          <div class="mode-pill active">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="8.5" cy="8.5" r="1.5"/>
+              <path d="M21 15l-5-5L5 21"/>
+            </svg>
+            <span data-i18n="tabVisual">Фото и Видео</span>
+          </div>
+        </div>
+
+        <div id="dropZone" class="drop-zone">
+          <div class="drop-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4"/>
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
+            </svg>
+          </div>
+          <h2 class="drop-title" data-i18n="dropTitle">Перетащите фото или видео сюда</h2>
+          <p class="drop-subtitle" data-i18n="dropSubtitle">Поддерживаются: MP4, MOV, M4V, MKV, WEBM, JPG, PNG, WEBP, HEIC</p>
+          <div class="drop-actions">
+            <button id="pickFilesBtn" class="btn btn-primary" type="button" data-i18n="pickFiles">Выбрать файлы</button>
+            <button id="pickFolderBtn" class="btn btn-secondary" type="button" data-i18n="pickFolder">Выбрать папку</button>
+          </div>
+        </div>
+
+        <div class="queue-card">
+          <div class="queue-header">
+            <span class="queue-title" data-i18n="queueTitle">Очередь обработки</span>
+            <button id="clearQueueBtn" class="link-btn" type="button" data-i18n="clearQueue">Очистить список</button>
+          </div>
+          <div id="queueList" class="queue-list">
+            <div class="queue-empty" data-i18n="emptyQueue">Очередь пуста — перетащите файлы или выберите папку</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Column: Visual Parameters -->
+      <aside class="right-pane">
+        <div class="panel-header">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>
+          </svg>
+          <h2 data-i18n="panelTitle">Параметры Визуала</h2>
+        </div>
+
+        <div class="field-card">
+          <label class="field-label" for="deviceProfileSelect" data-i18n="deviceProfileLabel">ПРОФИЛЬ УСТРОЙСТВА</label>
+          <select id="deviceProfileSelect" class="select-input"></select>
+        </div>
+
+        <div class="field-card">
+          <label class="field-label" for="datePresetSelect" data-i18n="dateLabel">ДАТА СОЗДАНИЯ</label>
+          <select id="datePresetSelect" class="select-input"></select>
+          <div id="customDateWrap" class="custom-date-wrap hidden">
+            <label class="field-label sub-label" for="customDateInput" data-i18n="customDateLabel">УКАЖИТЕ ДАТУ И ВРЕМЯ</label>
+            <input id="customDateInput" class="text-input" type="datetime-local" />
+          </div>
+        </div>
+
+        <div class="toggles-card">
+          <div class="toggles-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2L4 5v6.09c0 5.05 3.41 9.76 8 10.91 4.59-1.15 8-5.86 8-10.91V5l-8-3z"/>
+              <path d="M9 12l2 2 4-4"/>
+            </svg>
+            <span data-i18n="sectionCleaning">Профессиональная очистка</span>
+          </div>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title" data-i18n="deepCleanTitle">Глубокая очистка EXIF/XMP/IPTC</div>
+              <div class="toggle-desc" data-i18n="deepCleanDesc">Удаление всех метаданных, GPS, серийников и истории</div>
+            </div>
+            <input id="optDeepClean" type="checkbox" class="switch-input" checked />
+            <span class="switch-track"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title" data-i18n="reencodeTitle">Перекодирование видео (H.264)</div>
+              <div class="toggle-desc" data-i18n="reencodeDesc">Полный сброс сигнатур видео и аудиопотоков</div>
+            </div>
+            <input id="optReencodeVideo" type="checkbox" class="switch-input" checked />
+            <span class="switch-track"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title" data-i18n="fakeHashTitle">Уникализация (Fake Hash)</div>
+              <div class="toggle-desc" data-i18n="fakeHashDesc">Новый хеш файла и уникальный идентификатор</div>
+            </div>
+            <input id="optFakeHash" type="checkbox" class="switch-input" checked />
+            <span class="switch-track"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title" data-i18n="antiAiTitle">Анти-AI следы</div>
+              <div class="toggle-desc" data-i18n="antiAiDesc">Вырезка ComfyUI JSON, AIGC, Midjourney, SD и C2PA тегов</div>
+            </div>
+            <input id="optAntiAi" type="checkbox" class="switch-input" checked />
+            <span class="switch-track"></span>
+          </label>
+
+          <label class="toggle-row">
+            <div class="toggle-text">
+              <div class="toggle-title" data-i18n="pngToJpgTitle">Конвертация PNG / WEBP → JPG</div>
+              <div class="toggle-desc" data-i18n="pngToJpgDesc">Для совместимости с iPhone и соцсетями</div>
+            </div>
+            <input id="optPngToJpg" type="checkbox" class="switch-input" checked />
+            <span class="switch-track"></span>
+          </label>
+        </div>
+
+        <button id="startBtn" class="btn btn-run" type="button">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span id="startBtnText" data-i18n="startBtn">Запустить обработку</span>
+        </button>
+      </aside>
+    </main>
+
+    <!-- Collapsible Logs Drawer -->
+    <section id="logsDrawer" class="logs-drawer hidden">
+      <div class="logs-header">
+        <span data-i18n="logsTitle">Журнал обработки</span>
+        <div class="logs-actions">
+          <button id="clearLogsBtn" class="link-btn" type="button" data-i18n="clearLogs">Очистить</button>
+          <button id="closeLogsBtn" class="link-btn" type="button" data-i18n="close">Закрыть</button>
+        </div>
+      </div>
+      <pre id="logsContent" class="logs-content"></pre>
+    </section>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar">
+      <div class="status-left">
+        <span class="status-dot" id="statusDot"></span>
+        <span id="statusText" data-i18n="statusReady">Готов к работе</span>
+        <span class="sep">|</span>
+        <span><span data-i18n="statusQueueCount">Файлов в очереди</span>: <strong id="queueCount">0</strong></span>
+        <span class="sep">|</span>
+        <button id="openOutputFolderBtn" class="footer-link-btn" type="button" data-i18n="openFolder" disabled>Папка вывода</button>
+      </div>
+      <div class="status-right">
+        <span id="encoderBadge" class="encoder-badge">Apple Silicon / ExifTool + FFmpeg</span>
+        <button id="toggleLogsBtn" class="footer-btn" type="button">
+          <span>&gt;_</span>
+          <span data-i18n="logsBtn">Логи</span>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">Настройки macOS</h3>
+        <button id="closeSettingsBtn" class="icon-close-btn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-field">
+          <label class="field-label" for="renameModeSelect" data-i18n="renameModeLabel">Шаблон имени файла</label>
+          <select id="renameModeSelect" class="select-input"></select>
+        </div>
+        <div class="modal-field">
+          <label class="field-label" for="videoEncoderSelect" data-i18n="videoEncoderLabel">Кодировщик видео на Mac</label>
+          <select id="videoEncoderSelect" class="select-input"></select>
+        </div>
+        <div class="modal-field">
+          <label class="field-label" for="jpgQualityInput">
+            <span data-i18n="jpgQualityLabel">Качество JPG</span>: <strong id="jpgQualityValue">95</strong>%
+          </label>
+          <input id="jpgQualityInput" type="range" min="80" max="100" value="95" class="range-input" />
+        </div>
+        <div class="modal-field">
+          <label class="field-label" for="outputModeSelect" data-i18n="outputModeLabel">Куда сохранять</label>
+          <select id="outputModeSelect" class="select-input"></select>
+          <div id="customOutputWrap" class="custom-output-row hidden">
+            <input id="customOutputInput" class="text-input" type="text" readonly placeholder="/Users/.../Desktop/Cleaned" />
+            <button id="chooseOutputDirBtn" class="btn btn-secondary btn-sm" type="button" data-i18n="chooseOutputDir">Выбрать папку</button>
+          </div>
+        </div>
+        <label class="toggle-row compact">
+          <div class="toggle-text">
+            <div class="toggle-title" data-i18n="syncTimestampsTitle">Менять дату файла в Finder (mtime/atime)</div>
+            <div class="toggle-desc" data-i18n="syncTimestampsDesc">Приводит системную дату файла к выбранной дате съёмки</div>
+          </div>
+          <input id="optSyncTimestamps" type="checkbox" class="switch-input" checked />
+          <span class="switch-track"></span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button id="saveSettingsBtn" class="btn btn-primary" type="button" data-i18n="saveClose">Готово</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Metadata Inspector Modal -->
+  <div id="metaModal" class="modal-backdrop hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h3 data-i18n="metaModalTitle">Метаданные результата</h3>
+        <button id="closeMetaBtn" class="icon-close-btn" type="button">&times;</button>
+      </div>
+      <div class="modal-body">
+        <pre id="metaContent" class="meta-content"></pre>
+      </div>
+      <div class="modal-footer">
+        <button id="closeMetaFooterBtn" class="btn btn-secondary" type="button" data-i18n="close">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./renderer.js"></script>
+</body>
+</html>
