@@ -8,9 +8,9 @@
     "start": "electron .",
     "test": "node --test tests/*.test.js",
     "prebuild:mac": "bash build/make-icon.sh",
-    "build:mac": "electron-builder --mac --arm64",
-    "build:mac:x64": "electron-builder --mac --x64",
-    "build:mac:all": "electron-builder --mac --arm64 --x64"
+    "build:mac": "electron-builder --mac --arm64 --publish never",
+    "build:mac:x64": "electron-builder --mac --x64 --publish never",
+    "build:mac:all": "electron-builder --mac --arm64 --x64 --publish never"
   },
   "keywords": [
     "macos",
